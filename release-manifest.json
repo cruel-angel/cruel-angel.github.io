@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "packageId": "vacat-20261213-github-02581350f82d55b1",
-  "createdAt": "2026-12-13T08:11:29.273Z",
+  "packageId": "vacat-20261213-r2-github-bded38ef071df432",
+  "createdAt": "2026-12-13T09:13:12.009Z",
   "namespace": "fashion-assets/61add364f7ec5c72",
   "bundleNamespace": "fashion-assets/61add364f7ec5c72",
   "mediaBaseURL": "https://www.vireva.com.au/friend_uploads/fashion-assets/61add364f7ec5c72",
   "bundles": {
-    "js": "fashion-assets/61add364f7ec5c72/main-vacat-20261213-github-02581350f82d55b1.js",
-    "css": "fashion-assets/61add364f7ec5c72/main-vacat-20261213-github-f2e9389fc4a86838.css"
+    "js": "fashion-assets/61add364f7ec5c72/main-vacat-20261213-r2-github-bded38ef071df432.js",
+    "css": "fashion-assets/61add364f7ec5c72/main-vacat-20261213-r2-github-cdf1ad74269016b0.css"
   },
   "cssReused": false,
   "licenses": [
     "fashion-assets/61add364f7ec5c72/licenses/arowana-js-bdb7b84c1d65b5f6.txt",
     "fashion-assets/61add364f7ec5c72/licenses/arowana-css-9d9f3ad9dd41b0db.txt"
   ],
-  "contentIndexSha256": "a1d8b3446b64653c4994efe423745130cc4a94aa23bff937fd127321553b94ca",
-  "contentFileCount": 1379,
-  "baselinePackageId": "post-cover-github-41108d50f5494b3d",
-  "changeScope": "vacat-20261213",
+  "contentIndexSha256": "e791705a47ea166e6caca6eb57e310f2eea60868a7a18b27ad697bf262fe8417",
+  "contentFileCount": 1381,
+  "baselinePackageId": "vacat-20261213-github-02581350f82d55b1",
+  "changeScope": "vacat-20261213-r2",
   "blackholeVideoPost": {
     "storyImages": 8,
     "characters": 12,
@@ -33,7 +33,7 @@
   "entryWaitLimitMs": 10000,
   "oldFilmFilesRetained": true,
   "original2KUnmodified": true,
-  "newMediaCount": 18,
+  "newMediaCount": 3,
   "deletions": [],
   "analyticsRetained": "G-B5QB1GK8QS",
   "actualCodexEmbeddedBrowserVerified": false,
