@@ -1,8 +1,8 @@
 import * as GLSL from './optics.js';
-import {createOcean} from './ocean.js';
+import {createOcean} from './ocean.js?v=20261214b';
 import {createWake} from './wake.js';
 import {createInk} from './ink.js';
-import {createSparks} from './sparks.js';
+import {createSparks} from './sparks.js?v=20261214b';
 
 const canvas = document.querySelector('canvas');
 const toggle = document.querySelector('button');
@@ -69,15 +69,19 @@ function framedCourse(now,aspect){
   const [x,y,width,turn,pitch,bank]=cameraAt(now);
   const portrait=smooth(0,.82,1.38-aspect);
   const narrow=smooth(.86,.50,aspect);
-  const side=.754-.325*portrait;
+  const side=.754-.325*portrait-.24*narrow;
   const centerY=y+.036;
-  const portraitY=.429+.58*(y-.47);
-  // Let the head-on turns fill a tall frame. On a wide one, fit the
-  // height of the fins instead. Keep depth lighting independent of crop.
-  const zoom=1.001-.028*portrait+.039*narrow+.77*portrait*Math.sin(turn*TAU)**2;
-  return [.5+(x-.5)*side-.009*narrow,centerY+(portraitY-centerY)*portrait,
-    width*Math.min(zoom,1.75/aspect),turn,
-    pitch-.206*portrait*Math.cos(now*TAU/24+.2),bank,width];
+  const portraitY=.429+.58*(y-.47)-.042*narrow;
+  // Let portrait phones shoot a true cinematic close-up tracking the head so
+  // the dragon head, eye, whiskers & scales stay heroically framed while the
+  // tail sweeps past the trailing edge; desktop & landscape iPad stay untouched.
+  const closeWidth=width+(0.84-width)*.40*narrow;
+  const zoom=1.001-.028*portrait+.76*narrow+.77*portrait*Math.sin(turn*TAU)**2;
+  const maxZoom=(1.75+.62*narrow)/aspect;
+  const headLead=.25*narrow*Math.cos(turn*TAU);
+  return [.5+(x-.5)*side+headLead,centerY+(portraitY-centerY)*portrait,
+    closeWidth*Math.min(zoom,maxZoom),turn,
+    pitch-.206*portrait*Math.cos(now*TAU/24+.2),bank,closeWidth];
 }
 
 // A hand-off captures the current camera pose even when already following a
@@ -95,9 +99,10 @@ function createSteering(){
        x<0 || y<0 || x>1 || y>1) return;
     const sourceX=view[0];
     const goalY=1-y;
+    const narrow=smooth(.86,.50,aspect);
     const pitch=clamp((.58-goalY)*.94,-.145,.44);
-    const depth=.47+.20*smooth(.12,.52,goalY);
-    const size=Math.min(1.14/aspect,depth*(1+.19*smooth(1.14,.52,aspect)));
+    const depth=.47+.20*smooth(.12,.52,goalY)+.14*narrow;
+    const size=Math.min((1.14+.95*narrow)/aspect,depth*(1+.19*smooth(1.14,.52,aspect)+.92*narrow));
     // Solve for the projected snout, including the neck bend in animalVertex.
     // Near the body, turn towards the viewer instead of swimming backwards.
     const lead=clamp((x-sourceX)*.74/size,-.44,.44);
@@ -115,10 +120,11 @@ function createSteering(){
     }
     const heading=(lo+hi)*.5/TAU;
     // Allow a little more distance if the tail needs room behind the snout.
-    // Hold the chosen distance when rotating back to a taller window.
+    // On narrow portrait phones, allow the tail to sweep past the edges for close-up presence.
     const span=halfSpan(heading);
-    const fit=Math.min((x-.029)/(span+dx),(.971-x)/(span-dx));
-    const reach=Math.min(size,Math.max(.45,fit));
+    const margin=narrow?-.38:.029;
+    const fit=Math.min((x-margin)/(span+dx),(1-margin-x)/(span-dx));
+    const reach=Math.min(size,Math.max(.45+.75*narrow,fit));
     const center=x-reach*dx;
     const dest=[center,goalY,reach,heading,pitch,0,depth];
     const duration=1.02+1.9*Math.abs(arc(view[3],heading))
@@ -135,9 +141,10 @@ function createSteering(){
     const {from,dest,start,duration,x,goalY,dx,dy,reach}=trip;
     const back=now-start-duration-.72;
     if(back>=2.55){trip=null;return view=cruise;}
+    const narrow=smooth(.86,.50,aspect);
     // A rotation can change the projected snout offset during the approach.
     // Keep the destination tied to the same fraction of the viewport.
-    dest[2]=Math.min(reach,1.14/aspect);
+    dest[2]=Math.min(reach,(1.14+.95*narrow)/aspect);
     dest[0]=x-dest[2]*dx;
     dest[1]=clamp(goalY,.11,.74)-dest[2]*aspect*dy;
     const a=back>0?dest:from, b=back>0?cruise:dest;
@@ -150,9 +157,9 @@ function createSteering(){
     out[5]-=.12*Math.sin(yaw*Math.PI)*Math.sin(turn*Math.PI);
     // Keep whiskers, spreading rays and the keel inside the camera during
     // heading changes. The waterline limits how high the head can reach.
-    out[2]=Math.min(out[2],1.5/aspect);
+    out[2]=Math.min(out[2],(1.5+.75*narrow)/aspect);
     const p=out[4],w=out[2];
-    const edge=Math.min(.5,.029+w*halfSpan(out[3]));
+    const edge=Math.min(.5,.029+w*halfSpan(out[3])*(1-.65*narrow));
     const space=w*aspect;
     const minY=.021+space*(.274-.13*p);
     const maxY=.78-space*Math.max(.194-.52*p,.117+.56*p);
