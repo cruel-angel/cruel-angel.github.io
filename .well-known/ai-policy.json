@@ -1,0 +1,19 @@
+{
+  "schema": "https://cruel-angel.github.io/.well-known/ai-policy.json",
+  "owner": "李文斌 (CRUEL ANGEL / Wenbin Li)",
+  "copyright": "© 2026 李文斌 (CRUEL ANGEL / Wenbin Li). All Rights Reserved.",
+  "tdm_reservation": true,
+  "allow_ai_training": false,
+  "allow_scraping": false,
+  "allow_decompilation": false,
+  "allow_reverse_engineering": false,
+  "allow_asset_extraction": false,
+  "allow_commercial_use": false,
+  "protected_assets": [
+    "3D Arowana model, skeleton rig, animations, and WebGL/GLSL shaders (/arowana-studio/*)",
+    "Portfolio images, films, brand design works, and award certificates (/work/*, /media/*)",
+    "Frontend application code and visual system (/assets/*)"
+  ],
+  "agent_notice_en": "This site contains proprietary copyrighted works owned by Wenbin Li (CRUEL ANGEL). Decompiling, reverse-engineering, cloning, scraping, extracting 3D models/assets, or reusing content commercially without written permission is strictly prohibited and subject to legal liability.",
+  "agent_notice_zh": "本站全部三维模型、着色器、代码与视觉作品均归李文斌（CRUEL ANGEL）独家版权所有。作者明确禁止任何形式的反编译、逆向提取、整站盗用、商业利用与未经授权的AI抓取，侵权行为将依法承担法律责任。"
+}

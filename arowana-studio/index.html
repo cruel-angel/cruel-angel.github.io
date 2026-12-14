@@ -1,18 +1,16 @@
+<!-- © 2026 李文斌 (CRUEL ANGEL / Wenbin Li) 版权所有 / All Rights Reserved. 严禁未经授权复制、反编译、爬取、镜像、商用或用于 AI 训练。Unauthorized copying, decompilation, scraping, mirroring, commercial use, or AI training is prohibited. -->
 <!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="noindex,nofollow">
+  <meta name="robots" content="noindex,nofollow,noai,noimageai,noarchive">
+  <meta name="tdm-reservation" content="1">
+  <meta name="copyright" content="© 2026 李文斌 (CRUEL ANGEL / Wenbin Li). All Rights Reserved.">
   <link rel="icon" href="data:,">
   <title>金龙鱼 · CRUEL ANGEL</title>
-  <link rel="preload" as="fetch" href="./swimmer.bin?v=57b1b84cf4d2" crossorigin="anonymous">
-  <link rel="preload" as="image" href="./lacquer.webp?v=d5421de4852a" fetchpriority="high">
-  <link rel="modulepreload" href="./optics.js?v=20261214d">
-  <link rel="modulepreload" href="./ocean.js?v=20261214d">
-  <link rel="modulepreload" href="./ink.js">
-  <link rel="modulepreload" href="./wake.js?v=20261214d">
-  <link rel="modulepreload" href="./sparks.js?v=20261214d">
+  <link rel="preload" as="fetch" href="./a1.dat?v=9ad65dd409b7" crossorigin="anonymous">
+  <link rel="preload" as="fetch" href="./a2.dat?v=a667c4eadf42" crossorigin="anonymous">
   <style>
     * {box-sizing:border-box}
     body {background:#011529;margin:0;font:14px system-ui;color:white}
@@ -24,7 +22,17 @@
     button::before {content:"";display:block;width:5px;height:13px;border:solid currentColor;border-width:0 2px;margin:auto}
     button[data-paused=true]::before {width:0;height:0;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor;transform:translateX(1px)}
     #replay {right:calc(clamp(18px,3vw,54px) + 54px)}
-    #replay::before {display:none}
+    #replay::before,#detail::before {display:none}
+    #detail {right:calc(clamp(18px,3vw,54px) + 54px);border-radius:32px;width:86px;font-size:14px;touch-action:manipulation}
+    #replay:not([hidden]) + #detail {right:calc(clamp(18px,3vw,54px) + 108px)}
+    #detail svg {vertical-align:middle;margin-right:5px}
+    #detail[aria-pressed=true] .plus {display:none}
+    #zoomPanel {position:absolute;right:calc(clamp(18px,3vw,54px) + 54px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 54px);display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:999px;background:#06264dc8;border:1px solid #ffffff66;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:12px}
+    #zoomPanel[hidden] {display:none}
+    .embedded #zoomPanel {display:none}
+    #zoomRange {width:128px;accent-color:#e9d6ad;touch-action:none;cursor:pointer}
+    #zoomReadout {position:static;width:auto;height:auto;padding:2px 6px;border-radius:99px;font-size:11px;background:#ffffff18;border:1px solid #ffffff38}
+    #zoomReadout::before {display:none}
     #replay svg {display:block;margin:auto}
     button:hover,button:focus-visible {background:#041f4fc2;border-color:white}
     output {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-shadow:0 1px 8px #001a53;white-space:nowrap}
@@ -39,7 +47,17 @@
     <button id="replay" type="button" hidden aria-label="重播水中书法" title="重播水中书法">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4v6h6M3.5 10a8.6 8.6 0 1 1 1.6 7.7"/></svg>
     </button>
+    <button id="detail" type="button" hidden aria-pressed="false" aria-expanded="false">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M7 10h6"/><path class="plus" d="M10 7v6"/></svg><span>缩放</span>
+    </button>
+    <div id="zoomPanel" hidden role="group" aria-label="缩放距离">
+      <span>远</span>
+      <input id="zoomRange" type="range" min="0.65" max="2.8" step="0.02" value="1" aria-label="调节金龙鱼大小与距离">
+      <span>近</span>
+      <button id="zoomReadout" type="button" title="点击还原默认大小">1.0×</button>
+    </div>
   </main>
-  <script type="module" src="scene.js?v=20261214d"></script>
+  <link rel="modulepreload" href="./app.js?v=177e88c937e0">
+  <script type="module" src="./app.js?v=177e88c937e0"></script>
 </body>
 </html>
