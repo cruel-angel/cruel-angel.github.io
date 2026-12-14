@@ -1,8 +1,8 @@
-import * as GLSL from './optics.js';
-import {createOcean} from './ocean.js?v=20261214b';
-import {createWake} from './wake.js';
+import * as GLSL from './optics.js?v=20261214d';
+import {createOcean} from './ocean.js?v=20261214d';
+import {createWake} from './wake.js?v=20261214d';
 import {createInk} from './ink.js';
-import {createSparks} from './sparks.js?v=20261214b';
+import {createSparks} from './sparks.js?v=20261214d';
 
 const canvas = document.querySelector('canvas');
 const toggle = document.querySelector('button');
@@ -21,21 +21,23 @@ let request = 0;
 let stopped = false;
 const TAU = Math.PI * 2;
 
-// The camera tracks a shoal-sized circuit, giving the near pass most of the shot.
+// Cinematic foreground flyby circuit: diagonal full-screen sweeps across upper/lower
+// foreground showing breathing scales & tail swish, exiting completely off-screen
+// with lingering foreground bubbles before arcing back from the opposite side.
 // Each row stores seconds, screen x/y, width, heading (in turns), pitch and bank.
 const course = [
-  [0,    .514,.423,.841, .009, .038, .01],
-  [3.5,  .457,.439,.833, .036, .016, .02],
-  [5.0,  .359,.459,.716, .101, .001, .06],
-  [6.3,  .223,.513,.508, .235, .049, .14],
-  [7.7,  .262,.535,.526, .410, .061, .04],
-  [10,   .440,.501,.702, .483, .122,-.04],
-  [13.5, .579,.439,.720, .515, .093,-.04],
-  [15.2, .701,.448,.559, .628, .205,-.08],
-  [16.6, .751,.48,.492, .762, .309,-.13],
-  [18.5, .648,.449,.710, .912, .153,-.09],
-  [21,   .549,.432,.812, .977, .089,-.02],
-  [24,   .514,.423,.841,1.009, .038, .01],
+  [0,    .620,.365,.935, .006, .048, .01],
+  [2.6,  .160,.405,.960, .014, .036, .03],
+  [5.0, -.320,.455,.905, .032, .024, .06],
+  [6.8, -.740,.505,.740, .145, .038, .10],
+  [8.6, -.380,.575,.485, .365, .045, .04],
+  [10.8, .120,.545,.685, .482, -.028,-.03],
+  [13.2, .680,.475,.920, .506, -.042,-.04],
+  [15.6, 1.280,.385,.900, .524, -.032,-.06],
+  [17.4, 1.660,.355,.740, .660, .065,-.09],
+  [19.2, 1.420,.365,.620, .885, .055,-.06],
+  [21.4, 1.020,.345,.875, .982, .046,-.02],
+  [24,   .620,.365,.935,1.006, .048, .01],
 ];
 
 function cameraAt(seconds) {
@@ -69,19 +71,17 @@ function framedCourse(now,aspect){
   const [x,y,width,turn,pitch,bank]=cameraAt(now);
   const portrait=smooth(0,.82,1.38-aspect);
   const narrow=smooth(.86,.50,aspect);
-  const side=.754-.325*portrait-.24*narrow;
-  const centerY=y+.036;
-  const portraitY=.429+.58*(y-.47)-.042*narrow;
-  // Let portrait phones shoot a true cinematic close-up tracking the head so
-  // the dragon head, eye, whiskers & scales stay heroically framed while the
-  // tail sweeps past the trailing edge; desktop & landscape iPad stay untouched.
-  const closeWidth=width+(0.84-width)*.40*narrow;
-  const zoom=1.001-.028*portrait+.76*narrow+.77*portrait*Math.sin(turn*TAU)**2;
+  // Preserve full-width sweeping travel so the fish genuinely enters, glides across
+  // the close foreground, and exits completely off-screen on both desktop and phones.
+  const side=.96+.28*narrow;
+  const centerY=y+.032;
+  const portraitY=.429+.54*(y-.47)-.044*narrow;
+  const closeWidth=width+(0.88-width)*.30*narrow;
+  const zoom=1.001-.028*portrait+.64*narrow+.55*portrait*Math.sin(turn*TAU)**2;
   const maxZoom=(1.75+.62*narrow)/aspect;
-  const headLead=.25*narrow*Math.cos(turn*TAU);
-  return [.5+(x-.5)*side+headLead,centerY+(portraitY-centerY)*portrait,
+  return [.5+(x-.5)*side,centerY+(portraitY-centerY)*portrait,
     closeWidth*Math.min(zoom,maxZoom),turn,
-    pitch-.206*portrait*Math.cos(now*TAU/24+.2),bank,closeWidth];
+    pitch-.16*portrait*Math.cos(now*TAU/24+.2),bank,closeWidth];
 }
 
 // A hand-off captures the current camera pose even when already following a
@@ -129,7 +129,7 @@ function createSteering(){
     const dest=[center,goalY,reach,heading,pitch,0,depth];
     const duration=1.02+1.9*Math.abs(arc(view[3],heading))
                   +.74*Math.hypot(x-sourceX,goalY-view[1]);
-    const leg=center<.5?9.2:20.9;
+    const leg=center<.5?10.6:21.2;
     const winding=Math.round(cameraAt(leg+1.2)[3]-heading);
     trip={from:view,dest,start:now,duration,winding,x,goalY,dx,dy,reach};
     // Resume on the incoming leg of the circuit for this side of the tank.
@@ -498,8 +498,6 @@ async function start(){
       return;
     }
     const pose=rig.evaluate(stroke);
-    wake(elapsed,scale>.05?trailingEdge(pose,rig.tip,elapsed,stroke,yaw,swimPitch,swimBank,scale,track,positionY,aspect):null,
-      aspect,scale>.05?1.+.8*(1.-spread):0);
     if(ink){
       ink.draw(t,rect);
       const hideReplay=t<5.97&&!paused;
@@ -536,6 +534,11 @@ async function start(){
     gl.drawElements(gl.POINTS,rig.glints,gl.UNSIGNED_SHORT,rig.indices*2);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
+    // Draw wake bubbles in front of the fish so the tail swish trails sparkling bubbles across the foreground.
+    gl.disable(gl.DEPTH_TEST);
+    const tailStrength=scale>.05?(1.22+.75*(1.-spread)):0;
+    wake(elapsed,scale>.05?trailingEdge(pose,rig.tip,elapsed,stroke,yaw,swimPitch,swimBank,scale,track,positionY,aspect):null,
+      aspect,tailStrength);
     if(sparks)sparks(prepareEntrance?4.35:t,rect);
     if(prepareEntrance){
       gl.disable(gl.SCISSOR_TEST);

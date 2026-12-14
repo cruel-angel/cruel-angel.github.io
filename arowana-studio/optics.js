@@ -1,4 +1,4 @@
-import {beamProjection} from './ocean.js';
+import {beamProjection} from './ocean.js?v=20261214d';
 export const fieldVertex = `#version 300 es
 out vec2 uv;
 void main() {
@@ -105,8 +105,8 @@ void main() {
         float fan=arm.y*7.55;
         float flex=span*smoothstep(0.,.26,span);
         float bendPhase=stroke+1.61-2.48*ray-.38*fan;
-        float roll=flex*(.077*sin(bendPhase)+.014*sin(2.*bendPhase-.45*ray)
-                        +.017*cos(clock*1.55-4.2*ray));
+        float roll=flex*(.095*sin(bendPhase)+.017*sin(2.*bendPhase-.45*ray)
+                        +.020*cos(clock*1.55-4.2*ray));
         rest.xy=hinge+rotation(roll)*arm;
         // Let the fine edge stream out on the recovery. Use the rest position
         // across the whole sheet to avoid a crease where the UVs converge.
@@ -301,7 +301,8 @@ void main() {
     rgb*=1.+.77*shading+.22*dot(roll,vec2(-.6,.80));
     rgb+=vec3(.74,.91,1.)*(.32*pow(gleam,64.)+.058*pow(gleam,8.)+.102*rim);
     float pearl=pow(max(0.,dot(bevel,normalize(view+light))),82.);
-    rgb+=relief*pearl*vec3(.26,.224,.206);
+    float scaleBreath=.5+.5*sin(clock*1.45-eyePoint.x*3.6+eyePoint.y*2.2);
+    rgb+=relief*(pearl*(.26+.08*scaleBreath)+.052*scaleBreath*(.35+.65*facing))*vec3(1.04,.92,.84);
     rgb+=vec3(.96,.85,.77)*ribbon*(.025+.136*brightness)*smoothstep(-.10,.12,y);
     rgb+=.044*vec3(shimmer,-warp,-shimmer)*smoothstep(.17,.69,brightness);
     if(fin){

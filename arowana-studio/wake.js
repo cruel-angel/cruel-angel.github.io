@@ -174,8 +174,12 @@ export function createWake(gl,shaderProgram){
         let added=0;
         while(next<=t){
             const f=t>lastTime?(next-lastTime)/(t-lastTime):1;
-            added+=release(next,lerp(lastX,x,f),lerp(lastY,y,f),lerp(lastScale,scale,f),
-                lerp(lastSide,side,f),lerp(lastBeat,stroke,f),aspect,reset?strength:lerp(previousStrength,strength,f));
+            const rx=lerp(lastX,x,f);
+            // Keep existing foreground bubbles drifting even after the tail exits off-screen.
+            if(rx>=-.14&&rx<=1.14){
+                added+=release(next,rx,lerp(lastY,y,f),lerp(lastScale,scale,f),
+                    lerp(lastSide,side,f),lerp(lastBeat,stroke,f),aspect,reset?strength:lerp(previousStrength,strength,f));
+            }
             next+=step;
         }
         previousStrength=strength;
