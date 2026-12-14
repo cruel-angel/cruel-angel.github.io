@@ -1,7 +1,7 @@
 // Underwater, looking up through a wind sea. Units are metres and seconds.
 // Long waves carry the surface mesh. Short gravity / capillary waves evolve
 // separately in a periodic slope tile, attached to the moving water parcels.
-const swellCount=51, rippleCount=56, levels=9, tile=256, tileWidth=1.21;
+const tileWidth=1.21;
 function spectrum(count,short) {
   const data=new Float32Array(4*count), phase=[], speed=[];
   let seed=short?79791:58493;
@@ -44,7 +44,25 @@ void main() {
     uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
     gl_Position=vec4(uv*2.-1.,0.,1.);
 }`;
-const rippleFS=`#version 300 es
+
+// Project onto the plane perpendicular to the light, not a fixed screen row.
+// This coordinate is identical at a moving crest and along its entire shaft.
+export const beamProjection=`
+float beamOrigin(float x,float y,float height,float aspect){
+    return x+(y-.559375*height)*(.34+(x-.65)*.29)*min(1.65,1.78/aspect);
+}
+`;
+
+export function createOcean(gl,shaderProgram,lightweight=false){
+  const swellCount=lightweight?32:51;
+  const rippleCount=lightweight?32:56;
+  const tile=lightweight?128:256, levels=lightweight?8:9;
+  const probeW=lightweight?1024:2048;
+  const irradianceN=lightweight?1152:2304;
+  const resolveHalf=lightweight?16:24;
+  const w=lightweight?241:481, h=lightweight?65:117;
+
+  const rippleFS=`#version 300 es
 precision highp float;
 uniform vec4 modes[${rippleCount}];
 in vec2 uv;
@@ -60,14 +78,7 @@ void main(){
     result=.5+vec4(a,b)*vec4(1.85,1.85,2.68,2.68);
 }`;
 
-// Project onto the plane perpendicular to the light, not a fixed screen row.
-// This coordinate is identical at a moving crest and along its entire shaft.
-export const beamProjection=`
-float beamOrigin(float x,float y,float height,float aspect){
-    return x+(y-.559375*height)*(.34+(x-.65)*.29)*min(1.65,1.78/aspect);
-}
-`;
-const vs=`#version 300 es
+  const vs=`#version 300 es
 ${beamProjection}
 layout(location=0) in vec2 grid;
 uniform vec4 modes[${swellCount}];
@@ -86,9 +97,9 @@ const float chop=.71;
 void main(){
     vec2 q=grid;
     float i=float(gl_VertexID);
-    if(pass==1)q=vec2(-.115+1.23*(i+.5)/2304.,.515+.112*float(gl_InstanceID));
+    if(pass==1)q=vec2(-.115+1.23*(i+.5)/${irradianceN}.,.515+.112*float(gl_InstanceID));
     if(pass==2)q=vec2(fract(i*.61803399+.21),.08+.812*fract(i*.41362+.35));
-    if(pass==3)q=vec2(float(gl_VertexID/2)/480.*1.36-.18,1.);
+    if(pass==3)q=vec2(float(gl_VertexID/2)/${w-1}.*1.36-.18,1.);
     float z=depth*stretch/(.372-.179*q.y);
     vec2 flatPos=vec2((q.x-.5)*aspect*z/.91,z);
     vec3 offset=vec3(0.);
@@ -185,7 +196,7 @@ void main(){
         return;
     }
     vec2 uv=parcel/${tileWidth};
-    float dist=length(fwidth(uv))*256.;
+    float dist=length(fwidth(uv))*${tile}.;
     // Mip-filter by the pixel footprint, also when the camera sees a fold.
     vec4 shortWaves=textureLod(capillary,uv,max(0.,log2(max(.01,dist))-.4))-.5;
     vec2 steep=shortWaves.xy/1.85+shortWaves.zw/2.68;
@@ -285,7 +296,7 @@ void main(){
 
 // Resolve a fine filament, its penumbra and the broad local halo once per
 // column. The full-resolution field and scales then need only one lookup.
-const resolveFS=`#version 300 es
+  const resolveFS=`#version 300 es
 precision highp float;
 uniform highp sampler2D probes;
 in vec2 uv;
@@ -293,9 +304,9 @@ out vec4 result;
 void main(){
     vec3 sum=vec3(0.),weights=vec3(0.);
     float y=0.;
-    for(int j=-24;j<=24;++j){
+    for(int j=-${resolveHalf};j<=${resolveHalf};++j){
         float s=float(j);
-        float x=uv.x+s*(1.+.082*abs(s))/2048.;
+        float x=uv.x+s*(1.+.082*abs(s))/${probeW}.;
         vec3 focus=texture(probes,vec2(x,.25)).rgb;
         vec4 edge=texture(probes,vec2(x,.75));
         float gate=.09+.75*edge.r+.25*edge.g+.67*edge.b;
@@ -309,7 +320,6 @@ void main(){
     result=vec4(sum/weights,y/weights.r);
 }`;
 
-export function createOcean(gl,shaderProgram){
   const surface=shaderProgram(gl,vs,fs);
   const ripple=shaderProgram(gl,quad,rippleFS);
   const resolve=shaderProgram(gl,quad,resolveFS);
@@ -327,8 +337,7 @@ export function createOcean(gl,shaderProgram){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     return {texture,frame};
   }
-  const probes=buffer(2048,2,1),light=buffer(2048,1,1),slopes=buffer(tile,tile,levels);
-  const w=481,h=117;
+  const probes=buffer(probeW,2,1),light=buffer(probeW,1,1),slopes=buffer(tile,tile,levels);
   const coordinates=new Float32Array(2*w*h);
   const indices=new Uint16Array(6*(w-1)*(h-1));
   let k=0;
@@ -372,17 +381,17 @@ export function createOcean(gl,shaderProgram){
     gl.uniform1f(surface.height,height);
     gl.uniform1f(surface.daylight,daylight);
     gl.uniform1i(surface.pass,1);
-    gl.viewport(0,0,2048,1);
+    gl.viewport(0,0,probeW,1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE,gl.ONE);
-    gl.drawArraysInstanced(gl.POINTS,0,2304,4);
+    gl.drawArraysInstanced(gl.POINTS,0,irradianceN,4);
     gl.disable(gl.BLEND);
-    gl.viewport(0,1,2048,1);
+    gl.viewport(0,1,probeW,1);
     gl.uniform1i(surface.pass,3);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,2*w);
     gl.bindFramebuffer(gl.FRAMEBUFFER,light.frame);
-    gl.viewport(0,0,2048,1);
+    gl.viewport(0,0,probeW,1);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D,probes.texture);
     gl.useProgram(resolve.program);

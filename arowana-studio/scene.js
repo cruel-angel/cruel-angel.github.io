@@ -297,8 +297,62 @@ function readModel(gl,bytes) {
   return {vao,indices,evaluate,glints:tips.length,tip};
 }
 
+async function fetchBinary(url,retries=2,timeoutMs=15000){
+  let lastError;
+  for(let attempt=0;attempt<=retries;attempt++){
+    const target=attempt?url+(url.includes('?')?'&':'?')+'retry='+attempt:url;
+    const controller=typeof AbortController==='function'?new AbortController():null;
+    const timer=controller?setTimeout(()=>controller.abort(),timeoutMs):0;
+    try{
+      const opts={credentials:'same-origin',priority:'high'};
+      if(controller)opts.signal=controller.signal;
+      const response=await fetch(target,opts);
+      if(!response.ok)throw Error('Missing rig ('+response.status+')');
+      return await response.arrayBuffer();
+    }catch(error){
+      lastError=error;
+    }finally{
+      clearTimeout(timer);
+    }
+  }
+  throw lastError||Error('Missing rig');
+}
+
+async function loadImage(url,retries=2,timeoutMs=15000){
+  let lastError;
+  for(let attempt=0;attempt<=retries;attempt++){
+    const target=attempt?url+(url.includes('?')?'&':'?')+'retry='+attempt:url;
+    try{
+      const img=new Image();
+      img.decoding='async';
+      img.fetchPriority='high';
+      await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('Image timeout')),timeoutMs);
+        const done=()=>{clearTimeout(timer);resolve();};
+        const fail=()=>{clearTimeout(timer);reject(Error('Image failed'));};
+        img.addEventListener('load',done,{once:true});
+        img.addEventListener('error',fail,{once:true});
+        img.src=target;
+        if(img.complete&&img.naturalWidth>0)done();
+      });
+      // iPadOS WebKit can hang on detached Image.decode(); bound it once onload succeeded.
+      if(typeof img.decode==='function'){
+        await Promise.race([img.decode().catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);
+      }
+      if(!img.naturalWidth)throw Error('Empty texture');
+      return img;
+    }catch(error){
+      lastError=error;
+    }
+  }
+  throw lastError||Error('Missing texture');
+}
+
 async function start(){
-  const gl = canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
+  const coarse=matchMedia('(pointer: coarse)');
+  const isTouchOrIPad=()=>coarse.matches||/iPad|iPhone|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const touchBoot=isTouchOrIPad();
+  const gl = canvas.getContext('webgl2',{alpha:false,antialias:!touchBoot,powerPreference:touchBoot?'default':'high-performance'});
   if(!gl) throw Error('WebGL 2 unavailable');
   let completed=0;
   const loaded=(weight,value)=>{
@@ -306,19 +360,13 @@ async function start(){
     send('progress',{value:completed});
     return value;
   };
-  // Start the brush first. A slow model may still be in flight when the
-  // ten-second page gate opens. Hold the finished ink until the fish arrives.
+  // Start the brush and fish rig in parallel at high priority with retry so iPad Safari never stalls at t=3.78s.
   const painting=withInk?createInk(gl,shaderProgram,uploadTexture).then(v=>loaded(43,v)):null;
-  const texture=new Image();
-  texture.src='./lacquer.webp?v=d5421de4852a';
   let rig, pigment, prepareEntrance=false;
   const swimmer=Promise.all([
-    fetch('./swimmer.bin?v=57b1b84cf4d2').then(response=>{
-      if(!response.ok)throw Error('Missing rig');
-      return response.arrayBuffer();
-    }).then(v=>loaded(31,v)),
-    texture.decode().then(()=>loaded(20,texture))
-  ]).then(([bytes])=>{
+    fetchBinary('./swimmer.bin?v=57b1b84cf4d2').then(v=>loaded(31,v)),
+    loadImage('./lacquer.webp?v=d5421de4852a').then(v=>loaded(20,v))
+  ]).then(([bytes,texture])=>{
     const rig=readModel(gl,bytes);
     gl.activeTexture(gl.TEXTURE0);
     pigment=uploadTexture(gl,texture,true);
@@ -327,13 +375,13 @@ async function start(){
   if(embedded)swimmer.catch(fallback);
   const ink=await painting;
   if(!embedded)rig=await swimmer;
-  const ocean=createOcean(gl,shaderProgram);
+  const ocean=createOcean(gl,shaderProgram,touchBoot);
   const field=shaderProgram(gl,GLSL.fieldVertex,GLSL.fieldFragment);
   const fish=shaderProgram(gl,GLSL.animalVertex,GLSL.animalFragment);
   const plankton=shaderProgram(gl,GLSL.moteVertex,GLSL.moteFragment);
   const wake=createWake(gl,shaderProgram);
-  const sparks=ink?createSparks(gl,shaderProgram,ink.image):null;
-  let elapsed=ink&&paused?3.78:0,previous=0;
+  const sparks=ink?createSparks(gl,shaderProgram,ink.image,touchBoot):null;
+  let elapsed=ink&&paused?3.78:0,previous=0,lastFrame=0,offscreen=false,releaseTimer=0;
   const helm=createSteering();
   function seek(x,y){
     if(paused||held||stopped||document.hidden||(ink&&elapsed<5.97))return;
@@ -349,6 +397,18 @@ async function start(){
     if(!embedded)return;
     if(event.data?.type==='arowana:hold'){
       const next=!!event.data.value;
+      const nextOff=!!event.data.offscreen;
+      if(touchBoot&&nextOff!==offscreen){
+        offscreen=nextOff;
+        clearTimeout(releaseTimer);
+        if(offscreen){
+          releaseTimer=setTimeout(()=>{
+            if(offscreen&&held&&!stopped){canvas.width=1;canvas.height=1;resizePending=true;}
+          },650);
+        }else if(canvas.width<=1||canvas.height<=1){
+          resizePending=true;
+        }
+      }
       if(next!==held){held=next;update();}
     }
     if(event.data?.type==='arowana:replay')replay.click();
@@ -361,14 +421,14 @@ async function start(){
   let resolution=1,slowFrames=0,lastStage='',density=1,resizePending=false;
   const viewport=gl.getParameter(gl.MAX_VIEWPORT_DIMS);
   const bufferSize=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
-  const coarse=matchMedia('(pointer: coarse)');
   prepareEntrance=!!ink && !!rig;
   function resize(){
     resizePending=false;
     density=window.devicePixelRatio||1;
-    const pixelBudget=coarse.matches?2600000:8400000;
+    const touch=isTouchOrIPad();
+    const pixelBudget=touch?1350000:8400000;
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
-    const ratio=Math.min(density,2,Math.sqrt(pixelBudget/(w*h)),
+    const ratio=Math.min(density,touch?1.5:2,Math.sqrt(pixelBudget/(w*h)),
       Math.min(viewport[0],bufferSize)/w,Math.min(viewport[1],bufferSize)/h)*resolution;
     const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
     if(canvas.width!==width)canvas.width=width;
@@ -423,7 +483,7 @@ async function start(){
     gl.blendFunc(gl.ONE,gl.ONE);
     gl.uniform1f(plankton.clock,elapsed);
     gl.uniform1f(plankton.pxScale,Math.max(.65,canvas.height/1120));
-    gl.drawArrays(gl.POINTS,0,Math.round(Math.min(1000,aspect*362+195)));
+    gl.drawArrays(gl.POINTS,0,Math.round(Math.min(touchBoot?480:1000,aspect*(touchBoot?200:362)+(touchBoot?120:195))));
     gl.disable(gl.BLEND);
 
     if(!rig){
@@ -477,23 +537,36 @@ async function start(){
   }
   function render(now){
     if(document.hidden||stopped||held) return;
+    // Cap touch/iPad at ~30fps so ProMotion 120Hz does not thermally throttle the whole page.
+    if(touchBoot&&!paused&&lastFrame&&now-lastFrame<31){
+      request=requestAnimationFrame(render);
+      return;
+    }
+    lastFrame=now;
     const delta = previous ? (now-previous)*.001 : 0;
     previous=now;
     if(!paused){
       elapsed+=Math.min(.1,delta);
       if(!rig)elapsed=Math.min(elapsed,3.78);
-      slowFrames=delta>.027?slowFrames+1:Math.max(0,slowFrames-1);
-      if(slowFrames>=32 && resolution>.65){
-        resolution=Math.max(.65,resolution*.84);slowFrames=0;resizePending=true;
+      const slowLimit=touchBoot?14:32, minRes=touchBoot?.55:.65, slowBudget=touchBoot?.048:.026;
+      slowFrames=delta>slowBudget?slowFrames+1:Math.max(0,slowFrames-1);
+      if(slowFrames>=slowLimit && resolution>minRes){
+        resolution=Math.max(minRes,resolution*.82);slowFrames=0;resizePending=true;
       }
     }
     if(resizePending||density!==window.devicePixelRatio)resize();
-    draw();
+    try{
+      draw();
+    }catch(error){
+      fallback(error);
+      return;
+    }
     if(!paused)request=requestAnimationFrame(render);
   }
   function update(){
     cancelAnimationFrame(request);
     previous=0;
+    lastFrame=0;
     toggle.dataset.paused=String(paused);
     toggle.setAttribute('aria-label',paused?'播放':'暂停');
     send('paused',{paused});
@@ -529,8 +602,10 @@ async function start(){
     rig=await swimmer;
     if(stopped)return;
     prepareEntrance=true;
+    if(resizePending)resize();
     draw();
     send('ready');
+    if(!paused&&!held&&!document.hidden&&!request)update();
   }
 }
 

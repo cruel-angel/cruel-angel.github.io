@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "packageId": "arowana-bilingual-fix-20261213-github-dac6f93a313c9964",
-  "createdAt": "2026-12-13T14:54:15.092Z",
+  "packageId": "ipad-perf-20261214-github-11058ad76a09e0e2",
+  "createdAt": "2026-12-14T03:44:58.821Z",
   "namespace": "fashion-assets/61add364f7ec5c72",
   "bundleNamespace": "fashion-assets/61add364f7ec5c72",
   "mediaBaseURL": "https://www.vireva.com.au/friend_uploads/fashion-assets/61add364f7ec5c72",
   "bundles": {
-    "js": "fashion-assets/61add364f7ec5c72/main-arowana-bilingual-fix-20261213-github-dac6f93a313c9964.js",
-    "css": "fashion-assets/61add364f7ec5c72/main-arowana-bilingual-fix-20261213-github-2b76ed30b05b05e8.css"
+    "js": "fashion-assets/61add364f7ec5c72/main-ipad-perf-20261214-github-11058ad76a09e0e2.js",
+    "css": "fashion-assets/61add364f7ec5c72/main-ipad-perf-20261214-github-5e3e5264b87c981f.css"
   },
   "cssReused": false,
   "licenses": [
     "fashion-assets/61add364f7ec5c72/licenses/arowana-js-855a552abe705135.txt",
     "fashion-assets/61add364f7ec5c72/licenses/arowana-css-9d9f3ad9dd41b0db.txt"
   ],
-  "contentIndexSha256": "1d8cb5f0e30753b9c023197a11c64738c55675580c1df27c792a8830ae4ed125",
-  "contentFileCount": 1408,
-  "baselinePackageId": "arowana-bilingual-20261213-github-3bdb2a7a51a554a4",
-  "changeScope": "arowana-bilingual-fix-20261213",
+  "contentIndexSha256": "2dba60db0c3af153371b6a3bd3941d9a4264fb773a2dd7467187a37374f77790",
+  "contentFileCount": 1410,
+  "baselinePackageId": "arowana-bilingual-fix-20261213-github-dac6f93a313c9964",
+  "changeScope": "ipad-perf-20261214",
   "blackholeVideoPost": {
     "storyImages": 8,
     "characters": 12,

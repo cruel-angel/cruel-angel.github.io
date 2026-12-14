@@ -137,9 +137,9 @@ function sampleInk(image,count) {
   return data.subarray(0,n*9);
 }
 
-export function createSparks(gl,shaderProgram,image) {
+export function createSparks(gl,shaderProgram,image,lightweight=false) {
   const light=shaderProgram(gl,vertex,fragment);
-  const compact=gl.canvas.clientWidth<700;
+  const compact=lightweight||gl.canvas.clientWidth<700;
   const particles=sampleInk(image,compact?14500:41500);
   const count=particles.length/9;
   const buffer=gl.createBuffer();
