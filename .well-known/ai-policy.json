@@ -5,11 +5,16 @@
   "tdm_reservation": true,
   "allow_ai_training": false,
   "allow_scraping": false,
+  "public_description_indexing_with_attribution": true,
+  "allow_asset_reuse": false,
+  "hero_notice_zh": "允许搜索引擎和人工智能助手索引公开介绍、注明作者李文斌并链接原页。浏览不授予素材使用权。未经书面许可，禁止提取、移植、转交、重新打包或用于生成其他作品的素材包括金龙鱼模型与骨骼、鱼鳞贴图、水面波浪、光束折射、书法粒子、着色器及动效代码。禁止移除作者署名或用于模型训练。",
+  "hero_notice_en": "Search and AI assistants may index public descriptions with attribution to Wenbin Li and a link to the original page. Viewing grants no asset license. No extraction, porting, redistribution, repackaging, reuse in generated works, attribution removal or AI training without written permission. This covers the Arowana mesh, rig, textures, ocean waves, refracted light, ink particles, shaders and animation code.",
   "allow_decompilation": false,
   "allow_reverse_engineering": false,
   "allow_asset_extraction": false,
   "allow_commercial_use": false,
   "protected_assets": [
+    "Ocean waves, refraction, light beams, ink calligraphy and particle animation",
     "3D Arowana model, skeleton rig, animations, and WebGL/GLSL shaders (/arowana-studio/*)",
     "Portfolio images, films, brand design works, and award certificates (/work/*, /media/*)",
     "Frontend application code and visual system (/assets/*)"

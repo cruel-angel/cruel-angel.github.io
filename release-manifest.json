@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "packageId": "video-theatre-20261215-github-4e3d68db96a4c121",
-  "createdAt": "2026-12-15T08:02:27.756Z",
+  "packageId": "portfolio-chapters-1225-r1-github-adaa4e3aa1870131",
+  "createdAt": "2026-12-25T08:27:33.293Z",
   "namespace": "fashion-assets/61add364f7ec5c72",
   "bundleNamespace": "fashion-assets/61add364f7ec5c72",
   "mediaBaseURL": "https://www.vireva.com.au/friend_uploads/fashion-assets/61add364f7ec5c72",
   "bundles": {
-    "js": "fashion-assets/61add364f7ec5c72/main-video-theatre-20261215-github-4e3d68db96a4c121.js",
-    "css": "fashion-assets/61add364f7ec5c72/main-video-theatre-20261215-github-d9ae568c415d42cf.css"
+    "js": "fashion-assets/61add364f7ec5c72/main-portfolio-chapters-1225-r1-github-adaa4e3aa1870131.js",
+    "css": "fashion-assets/61add364f7ec5c72/main-portfolio-chapters-1225-r1-github-663caa1d74502c51.css"
   },
   "cssReused": false,
   "licenses": [
-    "fashion-assets/61add364f7ec5c72/licenses/arowana-js-85cf64c66a4e43a5.txt",
+    "fashion-assets/61add364f7ec5c72/licenses/arowana-js-2285da87bbecdabd.txt",
     "fashion-assets/61add364f7ec5c72/licenses/arowana-css-9d9f3ad9dd41b0db.txt"
   ],
-  "contentIndexSha256": "f51dd41673e1b4f37951fba8ffe8a92060acc97d2e555814b4b65857473583cf",
-  "contentFileCount": 1419,
-  "baselinePackageId": "arowana-orbit-vault-20261214-github-b18ef5087181bed5",
-  "changeScope": "video-theatre-20261215",
+  "contentIndexSha256": "a98ebb38447cd1e161ea4a39814d4038184e256e31da961bb9e036a428c79fe3",
+  "contentFileCount": 1426,
+  "baselinePackageId": "video-theatre-20261215-github-4e3d68db96a4c121",
+  "changeScope": "portfolio-chapters-1225-r1",
   "blackholeVideoPost": {
     "storyImages": 8,
     "characters": 12,
@@ -33,7 +33,7 @@
   "entryWaitLimitMs": 10000,
   "oldFilmFilesRetained": true,
   "original2KUnmodified": true,
-  "newMediaCount": 0,
+  "newMediaCount": 78,
   "deletions": [],
   "analyticsRetained": "G-B5QB1GK8QS",
   "actualCodexEmbeddedBrowserVerified": false,
