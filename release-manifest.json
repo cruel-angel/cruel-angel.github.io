@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "packageId": "portfolio-film-app-1226-r4-github-d49479cfa6ab03c9",
-  "createdAt": "2026-12-26T03:40:03.291Z",
+  "packageId": "portfolio-browse-1226-r5-github-2b261fe387df5caa",
+  "createdAt": "2026-12-26T04:53:08.024Z",
   "namespace": "fashion-assets/61add364f7ec5c72",
   "bundleNamespace": "fashion-assets/61add364f7ec5c72",
   "mediaBaseURL": "https://www.vireva.com.au/friend_uploads/fashion-assets/61add364f7ec5c72",
   "bundles": {
-    "js": "fashion-assets/61add364f7ec5c72/main-portfolio-film-app-1226-r4-github-d49479cfa6ab03c9.js",
-    "css": "fashion-assets/61add364f7ec5c72/main-portfolio-film-app-1226-r4-github-663caa1d74502c51.css"
+    "js": "fashion-assets/61add364f7ec5c72/main-portfolio-browse-1226-r5-github-2b261fe387df5caa.js",
+    "css": "fashion-assets/61add364f7ec5c72/main-portfolio-browse-1226-r5-github-135f522164dced36.css"
   },
   "cssReused": false,
   "licenses": [
     "fashion-assets/61add364f7ec5c72/licenses/arowana-js-2285da87bbecdabd.txt",
     "fashion-assets/61add364f7ec5c72/licenses/arowana-css-9d9f3ad9dd41b0db.txt"
   ],
-  "contentIndexSha256": "43c5231272c9a0024fb603b7df566bb67132ba84ebd3aa9ebd129b98cc5137a7",
-  "contentFileCount": 1432,
-  "baselinePackageId": "portfolio-gutter-1226-r2-github-1091d2b8d069f7cc",
-  "changeScope": "portfolio-film-app-1226-r4",
+  "contentIndexSha256": "7ad58ee81ce83ccf97468996112951997af0107e786cff7058e3d855f94561b0",
+  "contentFileCount": 1434,
+  "baselinePackageId": "portfolio-film-app-1226-r4-github-d49479cfa6ab03c9",
+  "changeScope": "portfolio-browse-1226-r5",
   "blackholeVideoPost": {
     "storyImages": 8,
     "characters": 12,
