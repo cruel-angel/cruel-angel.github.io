@@ -189,14 +189,14 @@ nav{margin-top:0}
  .skill-stage #pause{bottom:auto;top:calc(36px + 67.1141vw - 56px)}
 }
 
-/* The artwork and its copy share the masthead's measured column. */
+/* Match the masthead outside, with a separate reading gutter inside. */
 .skill-stage{
  width:var(--column-size,100%);margin-inline:auto;container-type:inline-size;
- --inset:0px;
+ --inset:clamp(16px, 4cqw, 64px);
 }
 @media(min-width:901px){
  .skill-stage{min-height:0}
- .skill-stage article,.skill-stage #pause{left:0}
+ .skill-stage article,.skill-stage #pause{left:var(--inset)}
  .skill-stage article{max-width:34%;margin-bottom:max(76px,5cqw)}
  .skill-stage article small{left:0;top:0;transform:translateY(-100%);font-size:clamp(16px,1.36cqw,24px)}
  .skill-stage h1{max-width:100%;font-size:7cqw;margin-bottom:clamp(12px,1.4cqw,24px)}
@@ -206,11 +206,12 @@ nav{margin-top:0}
  .skill-stage #pause{bottom:clamp(14px,1.8cqw,32px)}
 }
 @media(min-width:651px) and (max-width:900px){
- .skill-stage article{padding-left:0}
- .skill-stage article small{left:0}
+ .skill-stage article{padding-left:var(--inset)}
+ .skill-stage article small{left:var(--inset)}
  .skill-stage .scene{justify-self:end}
 }
 @media(max-width:650px){
+ .skill-stage{--inset:clamp(14px,5.6cqw,24px)}
  .skill-stage #pause{top:calc(36px + 67.1141cqw - 56px)}
 }
 @font-face {
